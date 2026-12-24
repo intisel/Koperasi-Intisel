@@ -15,10 +15,10 @@ function disiplinHtml(dp, anggota){
 let dsBadgeN = 0, dsKandidat = [], dsTidak = [], dsPilihNik = '', dsTabAktif = 'MASA_TUNGGU', dsData = null;
 const DS_TEKS = {
   MASA_TUNGGU: {judul:'⏳ Dispensasi Masa Tunggu', ph:'🔍 Ketik nama anggota yang sedang masa tunggu...',
-    intro:'Untuk anggota yang baru lunas tetapi sangat mendesak membutuhkan pinjaman (misalnya musibah). <b>Alur:</b> anggota meminta ke pengurus → salah satu pengurus membuka menu ini untuk anggota → anggota mengisi formulirnya sendiri di aplikasi → wajib disetujui <b>Penasehat, Ketua, dan Bendahara</b>; satu penolakan berarti ditolak. Pimpinan diberi tahu setelah disetujui. Limit dipotong Rp 500.000 untuk setiap bulan masa tunggu yang dilewati. Berlaku 14 hari, sekali pakai.',
+    intro:'Untuk anggota yang baru lunas tetapi sangat mendesak membutuhkan pinjaman (misalnya musibah). <b>Alur:</b> anggota meminta ke pengurus → salah satu pengurus membuka menu ini untuk anggota → anggota mengisi formulirnya sendiri di aplikasi → cukup disetujui <b>2 dari 3 pengurus</b> (Penasehat, Ketua, Bendahara); satu penolakan berarti ditolak. Pimpinan diberi tahu setelah disetujui. Limit dipotong Rp 500.000 untuk setiap bulan masa tunggu yang dilewati. Berlaku 14 hari, sekali pakai.',
     form:'Setelah anggota meminta langsung (telepon, WA, atau bertemu), buka aksesnya di sini. Menu <b>Dispensasi Masa Tunggu</b> akan muncul di aplikasi anggota itu, lalu <b>anggota sendiri yang mengisi formulirnya</b>. Akses berlaku 7 hari.'},
   LIMIT: {judul:'📈 Dispensasi Limit Pinjaman', ph:'🔍 Ketik nama anggota...',
-    intro:'Untuk anggota yang ingin meminjam <b>lebih besar dari limit masa kerjanya</b>. Limit dan tenor maksimal naik <b>satu tingkat</b> (contoh: 4 tahun Rp 3.500.000 / 7 bln → Rp 4.000.000 / 8 bln; pokok angsuran tetap Rp 500.000 per bulan). <b>Syarat:</b> tidak ada pinjaman berjalan, tidak sedang masa tunggu, dan hanya satu kali dalam 12 bulan. <b>Alur:</b> anggota meminta ke pengurus → pengurus membuka menu → anggota mengisi formulir → disetujui <b>Penasehat, Ketua, dan Bendahara</b>; Pimpinan diberi tahu. Disiplin pembayaran menjadi bahan pertimbangan. Berlaku 14 hari, sekali pakai.',
+    intro:'Untuk anggota yang ingin meminjam <b>lebih besar dari limit masa kerjanya</b>. Limit dan tenor maksimal naik <b>satu tingkat</b> (contoh: 4 tahun Rp 3.500.000 / 7 bln → Rp 4.000.000 / 8 bln; pokok angsuran tetap Rp 500.000 per bulan). <b>Syarat:</b> tidak ada pinjaman berjalan, tidak sedang masa tunggu, dan hanya satu kali dalam 12 bulan. <b>Alur:</b> anggota meminta ke pengurus → pengurus membuka menu → anggota mengisi formulir → disetujui <b>2 dari 3 pengurus</b> (Penasehat, Ketua, Bendahara); Pimpinan diberi tahu. Disiplin pembayaran menjadi bahan pertimbangan. Berlaku 14 hari, sekali pakai.',
     form:'Setelah anggota meminta langsung, buka aksesnya di sini. Menu <b>Dispensasi Limit Pinjaman</b> akan muncul di aplikasi anggota itu, lalu <b>anggota sendiri yang mengisi formulirnya</b>. Akses berlaku 7 hari.'}
 };
 const dsNamaTab = () => dsTabAktif === 'LIMIT' ? 'Dispensasi Limit Pinjaman' : 'Dispensasi Masa Tunggu';
@@ -71,7 +71,7 @@ function dsKartu(k){
     ${k.status === 'MENUNGGU' ? (k.bisaPutus ? `
       <textarea id="dsK-${did}" rows="2" placeholder="Komentar (wajib bila menolak)" style="margin-top:8px"></textarea>
       <div style="display:flex;gap:8px"><button class="btn" style="background:#16a34a;padding:12px;font-size:14px" onclick="dsPutus('${did}','Y','${nm}')">✔ Setujui</button><button class="btn" style="background:#dc2626;padding:12px;font-size:14px" onclick="dsPutus('${did}','N','${nm}')">✖ Tolak</button></div>`
-      : '<p class="small">Menunggu suara pengurus lain (Penasehat, Ketua, dan Bendahara harus setuju). Pimpinan diberi tahu setelah disetujui.</p>')
+      : '<p class="small">Menunggu suara pengurus lain (cukup 2 dari 3 setuju; satu penolakan berarti ditolak). Pimpinan diberi tahu setelah disetujui.</p>')
       : `<div class="small" style="margin-top:6px"><b>${DS_LABEL[k.status] || esc(k.status)}</b>${st} • ${esc(k.oleh)} • ${esc(k.waktuPutus)}${k.komentar ? '<br><i>“' + esc(k.komentar) + '”</i>' : ''}</div>`}
   </div>`;
 }
@@ -102,11 +102,11 @@ function dsPilih(nik){
     ? `<b>${esc(x.nama)}</b> (NIK ${esc(x.nik)})${x.lunas ? '<br><span class="small">Pinjaman terakhir lunas ' + tglf(x.lunas) + '</span>' : ''}
     <div style="font-size:16px;font-weight:800;margin-top:6px">Limit: ${pkRp(x.limitAsli)} → <span style="color:var(--kf-16a34a,#16a34a)">${pkRp(x.limitBaru)}</span> <span class="small">(+${pkRp(x.tambahan)})</span></div>
     <div class="small">Tenor maks ${x.tenorAsli} → <b>${x.tenorBaru} bulan</b> • pokok angsuran tetap ${pkRp(500000)} per bulan</div>
-    ${disiplinHtml(x.disiplin)}<div class="small">Setelah anggota mengisi dan ketiga pengurus setuju, dispensasi berlaku 14 hari dan hanya sekali pakai.</div>`
+    ${disiplinHtml(x.disiplin)}<div class="small">Setelah anggota mengisi dan 2 dari 3 pengurus setuju, dispensasi berlaku 14 hari dan hanya sekali pakai.</div>`
     : `<b>${esc(x.nama)}</b> (NIK ${esc(x.nik)})<br><span class="small">Pinjaman terakhir lunas ${tglf(x.lunas)} • masa tunggu berakhir ${tglf(x.boleh)}</span>
     <div style="margin-top:6px">Masa tunggu dilewati: <b>${x.bulan} bulan</b> × ${pkRp(500000)} = <b style="color:var(--kf-b91c1c,#b91c1c)">potongan ${pkRp(x.potongan)}</b></div>
     <div style="font-size:16px;font-weight:800;margin-top:2px">Limit: ${pkRp(x.limitAsli)} → <span style="color:var(--kf-16a34a,#16a34a)">${pkRp(x.limitBaru)}</span> <span class="small">(tenor maks ${x.maxTenor} bln)</span></div>
-    ${disiplinHtml(x.disiplin)}<div class="small">Setelah anggota mengisi dan ketiga pengurus setuju, dispensasi berlaku 14 hari dan hanya sekali pakai. Angka bulan dihitung ulang saat disetujui.</div>`;
+    ${disiplinHtml(x.disiplin)}<div class="small">Setelah anggota mengisi dan 2 dari 3 pengurus setuju, dispensasi berlaku 14 hari dan hanya sekali pakai. Angka bulan dihitung ulang saat disetujui.</div>`;
 }
 function dsAksesKartu(k){
   const did = esc(k.did);
@@ -165,7 +165,7 @@ function renderDispensasiAng(){
   if(!ak){ info.innerHTML = 'Menu ini hanya tersedia bila pengurus telah membukanya untuk Anda.'; form.style.display = 'none'; return; }
   if(ak.status === 'MENUNGGU'){
     form.style.display = 'none';
-    info.innerHTML = `<div class="ok">⏳ <b>Permohonan Anda sedang menunggu keputusan</b> ketiga pengurus (Penasehat, Ketua, Bendahara).<br>Alasan: ${esc(ak.alasanTeks)}<br><i>${esc(ak.uraian)}</i></div><p class="small">Anda akan menerima pemberitahuan setelah diputuskan.</p>`;
+    info.innerHTML = `<div class="ok">⏳ <b>Permohonan Anda sedang menunggu keputusan</b> pengurus (Penasehat, Ketua, Bendahara).<br>Alasan: ${esc(ak.alasanTeks)}<br><i>${esc(ak.uraian)}</i></div><p class="small">Anda akan menerima pemberitahuan setelah diputuskan.</p>`;
     return;
   }
   if(!ak.syarat){ form.style.display = 'none'; info.innerHTML = `<div class="err">${esc(ak.pesan || 'Syarat dispensasi tidak lagi terpenuhi. Hubungi pengurus.')}</div>`; return; }
@@ -173,9 +173,9 @@ function renderDispensasiAng(){
   if($('dsmJudul')) $('dsmJudul').innerText = lm ? '🎟️ Dispensasi Limit Pinjaman' : '🎟️ Dispensasi Masa Tunggu';
   info.innerHTML = `<div class="ok">Pengurus (${esc(ak.dibukaOleh)}) telah membuka menu ini untuk Anda. Isi formulir sebelum <b>${tglf(ak.berlaku)}</b>.</div>` + (lm
     ? `<p class="small" style="margin:8px 0">Dispensasi limit memungkinkan Anda meminjam <b>lebih besar dari limit masa kerja Anda</b>, dengan ketentuan:</p>
-    <ul class="small" style="margin:4px 0 8px 18px"><li>Limit Anda naik <b>satu tingkat</b>: dari ${rpf(s.limitAsli)} menjadi <b>${rpf(s.limitBaru)}</b>, dan tenor maksimal dari ${s.tenorAsli} menjadi <b>${s.tenorBaru} bulan</b>. Angsuran pokok tetap Rp 500.000 per bulan.</li><li>Harus disetujui <b>ketiga pengurus</b>. Bila disetujui, berlaku <b>14 hari</b> dan hanya sekali pakai. Dispensasi limit hanya dapat dipakai satu kali dalam 12 bulan.</li><li>Pengajuan pinjamannya tetap direview pengurus dan diputuskan pimpinan seperti biasa.</li><li>Riwayat disiplin pembayaran Anda menjadi bahan pertimbangan.</li></ul>`
+    <ul class="small" style="margin:4px 0 8px 18px"><li>Limit Anda naik <b>satu tingkat</b>: dari ${rpf(s.limitAsli)} menjadi <b>${rpf(s.limitBaru)}</b>, dan tenor maksimal dari ${s.tenorAsli} menjadi <b>${s.tenorBaru} bulan</b>. Angsuran pokok tetap Rp 500.000 per bulan.</li><li>Cukup disetujui <b>2 dari 3 pengurus</b>. Bila disetujui, berlaku <b>14 hari</b> dan hanya sekali pakai. Dispensasi limit hanya dapat dipakai satu kali dalam 12 bulan.</li><li>Pengajuan pinjamannya tetap direview pengurus dan diputuskan pimpinan seperti biasa.</li><li>Riwayat disiplin pembayaran Anda menjadi bahan pertimbangan.</li></ul>`
     : `<p class="small" style="margin:8px 0">Pinjaman terakhir Anda lunas ${tglf(s.lunas)}; masa tunggu berakhir ${tglf(s.boleh)}. Dispensasi berarti Anda boleh mengajukan sebelum masa tunggu berakhir, dengan ketentuan:</p>
-    <ul class="small" style="margin:4px 0 8px 18px"><li>Limit pinjaman <b>dipotong Rp 500.000 untuk setiap bulan masa tunggu yang dilewati</b>: ${s.bulan} bulan × Rp 500.000 = <b>${rpf(s.potongan)}</b>. Limit Anda menjadi <b>${rpf(s.limitBaru)}</b> (dari ${rpf(s.limitAsli)}).</li><li>Harus disetujui <b>ketiga pengurus</b>. Bila disetujui, berlaku <b>14 hari</b> dan hanya sekali pakai.</li><li>Pengajuan pinjamannya tetap direview pengurus dan diputuskan pimpinan seperti biasa.</li><li>Riwayat disiplin pembayaran Anda menjadi bahan pertimbangan.</li></ul>`);
+    <ul class="small" style="margin:4px 0 8px 18px"><li>Limit pinjaman <b>dipotong Rp 500.000 untuk setiap bulan masa tunggu yang dilewati</b>: ${s.bulan} bulan × Rp 500.000 = <b>${rpf(s.potongan)}</b>. Limit Anda menjadi <b>${rpf(s.limitBaru)}</b> (dari ${rpf(s.limitAsli)}).</li><li>Cukup disetujui <b>2 dari 3 pengurus</b>. Bila disetujui, berlaku <b>14 hari</b> dan hanya sekali pakai.</li><li>Pengajuan pinjamannya tetap direview pengurus dan diputuskan pimpinan seperti biasa.</li><li>Riwayat disiplin pembayaran Anda menjadi bahan pertimbangan.</li></ul>`);
 }
 async function dsmPilihFoto(input){
   const f = input.files && input.files[0]; if(!f) return;
@@ -187,7 +187,7 @@ async function dsmKirim(){
   const u = $('dsmUraian').value.trim();
   if(u.length < 30){ alert('Tuliskan uraian dengan jelas (minimal 30 huruf).'); return; }
   if(!dsmFotoData){ alert('Lampirkan foto bukti pendukung (ambil foto atau pilih dari galeri).'); return; }
-  if(!await dialogKonfirmasi('Kirim permohonan ' + ((dataSaya.dsAkses && dataSaya.dsAkses.jenis === 'LIMIT') ? 'dispensasi limit pinjaman' : 'dispensasi masa tunggu') + '?\nPermohonan harus disetujui ketiga pengurus.\n\nKeterangan yang Anda isi harus benar dan dapat dipertanggungjawabkan.')) return;
+  if(!await dialogKonfirmasi('Kirim permohonan ' + ((dataSaya.dsAkses && dataSaya.dsAkses.jenis === 'LIMIT') ? 'dispensasi limit pinjaman' : 'dispensasi masa tunggu') + '?\nPermohonan harus disetujui 2 dari 3 pengurus.\n\nKeterangan yang Anda isi harus benar dan dapat dipertanggungjawabkan.')) return;
   const btn = $('btnDsm'); btn.disabled = true; btn.innerText = 'Mengirim...';
   try{
     const r = await apiPost({a:'ds_saya_ajukan', nik:anggotaAktif.nik, atoken:anggotaAktif.atoken, alasan:$('dsmAlasan').value, uraian:u, foto:dsmFotoData});
